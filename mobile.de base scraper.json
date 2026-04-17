@@ -1,0 +1,200 @@
+{
+  "name": "mobile.de base scraper",
+  "nodes": [
+    {
+      "parameters": {
+        "fieldToSplitOut": "pagination",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        80
+      ],
+      "id": "e0c5c047-35ff-4559-bb0b-700986430fd4",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "url": "https://www.mobile.de/api/s",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ps",
+              "value": "={{ $json.pagination }}"
+            },
+            {
+              "name": "psz",
+              "value": "500"
+            },
+            {
+              "name": "vc",
+              "value": "Car"
+            },
+            {
+              "name": "ms"
+            },
+            {
+              "name": "dam",
+              "value": "0"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-mobile-vi",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InYxIn0.eyJjaWQiOiI1Y2IzMTcwYy1hOTMyLTQ4OGYtYmE5Yi0zNzUyMmUwZGJlYWEiLCJpYXQiOjE3NzM5MTQxNTl9.RpFXp1DMCiZ_kI9q9wSTNAMuHB7Z6-tmAyzlDTFwmEY"
+            },
+            {
+              "name": "user-agent",
+              "value": "de.mobile.android.app/10.13.2 (1552) (gzip)"
+            },
+            {
+              "name": "x-mobile-client",
+              "value": "de.mobile.android.app/10.13.2/176bc741-c904-4d05-8cc1-e1999f245704"
+            },
+            {
+              "name": "x-mobile-device-type",
+              "value": "phone"
+            },
+            {
+              "name": "x-mobile-api-version",
+              "value": "12"
+            },
+            {
+              "name": "accept-language",
+              "value": "en"
+            },
+            {
+              "name": "x-mobile-feature-variant",
+              "value": "native_app_aa_test_android:native_app_aa_test_android-on-android,platform-android-home-crm-login:platform-android-home-crm-login-login_nudge-android,native_app_aa_test_combined:native_app_aa_test_combined-off-android"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -240,
+        80
+      ],
+      "id": "9bf68038-f113-48f5-ab30-d3d07e04f09d",
+      "name": "Mobile.de API",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        80
+      ],
+      "id": "7c6d6e76-82a2-4aa6-a3e4-049b46f0ff58",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52004038-2419-4fed-8813-3827c0639618",
+              "name": "items",
+              "value": "={{ $json.items }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "63a572de-1674-4a1a-86cf-afa2f341b064",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const startFrom = 0\nconst endOn = 2000\nconst pageSize = 500;\nconst pagination = []\n\nfor(let page = startFrom ; page < endOn ; page += pageSize){\n  pagination.push(page)\n}\nreturn { pagination } "
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -656,
+        80
+      ],
+      "id": "74ce5041-eb18-4d6a-b075-994db2a1f835",
+      "name": "Pagination"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Mobile.de API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mobile.de API": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Pagination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pagination": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "84b3ef02-603a-40f1-af41-bed357822588",
+  "meta": {
+    "instanceId": "c943069b0dcfe03e76610b0d1f5cec80896a1f5639c28782a0becc4785749a06"
+  },
+  "id": "pSujcCayh6TMfplU",
+  "tags": []
+}
